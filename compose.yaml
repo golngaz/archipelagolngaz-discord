@@ -1,0 +1,29 @@
+# Les conteneurs tournent avec l'uid/gid de l'hôte (fournis par le Makefile) pour que les fichiers
+# de ./data appartiennent à l'utilisateur ; sans `make`, ils tournent en 1000:1000.
+services:
+  # Bot en production : `make up`
+  bot:
+    build:
+      context: .
+      target: prod
+    env_file: .env
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      # Runs enregistrées et configuration de chaque serveur Discord.
+      - ./data:/app/data
+
+  # Bot en développement, rechargé à chaque modification : `make dev`
+  dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      target: dev
+    env_file: .env
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ./:/app
+      # Garde les node_modules de l'image plutôt que ceux de l'hôte.
+      - /app/node_modules
+      # Mêmes données que le bot de production.
+      - ./data:/app/data
