@@ -1,5 +1,6 @@
 import type { Command } from "./Command.js";
 import { connectCommand } from "./connect.js";
+import { ipCommand } from "./ip.js";
 import { itemsCommand } from "./items.js";
 import { locationsCommand } from "./locations.js";
 import { progressCommand } from "./progress.js";
@@ -12,6 +13,7 @@ import { statusCommand } from "./status.js";
 export const commands: readonly Command[] = [
   connectCommand,
   statusCommand,
+  ipCommand,
   itemsCommand,
   locationsCommand,
   progressCommand,

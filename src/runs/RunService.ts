@@ -148,6 +148,11 @@ export class RunService {
     });
   }
 
+  /** Adresse `hôte:port` du serveur configuré, sans l'interroger. */
+  async getServerAddress(guildId: string): Promise<string> {
+    return requireServer(await this.storage.getSettings(guildId)).address;
+  }
+
   /** Runs enregistrées, de la plus récemment vue en ligne à la plus ancienne. */
   async listRuns(guildId: string): Promise<{ runs: Run[]; lastOnlineSeed: string | undefined }> {
     const [runs, settings] = await Promise.all([this.storage.listRuns(guildId), this.storage.getSettings(guildId)]);

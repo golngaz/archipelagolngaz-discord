@@ -12,6 +12,7 @@ Bot Discord qui enregistre les runs d'un serveur [Archipelago](https://archipela
 | `/set <run>`                           | Bascule sur le serveur d'une run enregistrée et en fait la run par défaut. | Gérer le serveur |
 | `/remove <run>`                        | Supprime une run enregistrée (refusé si elle est en ligne).                | Gérer le serveur |
 | `/status`                              | Indique si le serveur est en ligne et quelle run il héberge.               | Tout le monde    |
+| `/ip`                                  | Affiche l'adresse (`hôte:port`) du serveur configuré, pour s'y connecter.  | Tout le monde    |
 | `/runs`                                | Liste les runs enregistrées et leur seed.                                  | Tout le monde    |
 | `/items <player> [search] [run]`       | Items destinés au joueur : où ils se trouvent et s'ils ont été trouvés.    | Tout le monde    |
 | `/locations <player> [search] [run]`   | Locations du monde du joueur : cochées ou non, et ce qu'elles contiennent. | Tout le monde    |
