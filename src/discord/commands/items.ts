@@ -5,6 +5,9 @@ import { classificationLabel, joinWithinLimit, md, runFooter } from "../format.j
 import type { Command } from "./Command.js";
 import { autocompleteRunOptions, OPTION, playerOption, runOption, searchOption } from "./sharedOptions.js";
 
+/** Option qui rend la réponse visible par tout le salon. */
+const PUBLIC_OPTION = "public";
+
 export const itemsCommand: Command = {
   data: new SlashCommandBuilder()
     .setName("items")
@@ -12,11 +15,18 @@ export const itemsCommand: Command = {
     .setContexts(InteractionContextType.Guild)
     .addStringOption(playerOption)
     .addStringOption(searchOption)
-    .addStringOption(runOption),
+    .addStringOption(runOption)
+    .addBooleanOption((option) =>
+      option
+        .setName(PUBLIC_OPTION)
+        .setDescription("Afficher la réponse à tout le monde (par défaut : visible par toi seul, car elle spoile)")
+        .setRequired(false),
+    ),
 
   async execute(interaction, { runs }) {
-    // Éphémère : la réponse révèle l'emplacement des items (spoiler).
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // Éphémère par défaut : la réponse révèle l'emplacement des items (spoiler), sauf si l'auteur choisit de la partager.
+    const isPublic = interaction.options.getBoolean(PUBLIC_OPTION) ?? false;
+    await interaction.deferReply(isPublic ? {} : { flags: MessageFlags.Ephemeral });
 
     const playerName = interaction.options.getString(OPTION.player, true);
     const search = interaction.options.getString(OPTION.search) ?? "";

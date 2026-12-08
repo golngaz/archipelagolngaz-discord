@@ -6,22 +6,22 @@ Bot Discord qui enregistre les runs d'un serveur [Archipelago](https://archipela
 
 ## Commandes
 
-| Commande                               | Description                                                                | Permission       |
-| -------------------------------------- | -------------------------------------------------------------------------- | ---------------- |
-| `/connect <address> <slot> [password]` | Configure le serveur (`hôte:port`) et enregistre la run en cours.          | Gérer le serveur |
-| `/set <run>`                           | Bascule sur le serveur d'une run enregistrée et en fait la run par défaut. | Gérer le serveur |
-| `/remove <run>`                        | Supprime une run enregistrée (refusé si elle est en ligne).                | Gérer le serveur |
-| `/status`                              | Indique si le serveur est en ligne et quelle run il héberge.               | Tout le monde    |
-| `/ip`                                  | Affiche l'adresse (`hôte:port`) du serveur configuré, pour s'y connecter.  | Tout le monde    |
-| `/runs`                                | Liste les runs enregistrées et leur seed.                                  | Tout le monde    |
-| `/items <player> [search] [run]`       | Items destinés au joueur : où ils se trouvent et s'ils ont été trouvés.    | Tout le monde    |
-| `/locations <player> [search] [run]`   | Locations du monde du joueur : cochées ou non, et ce qu'elles contiennent. | Tout le monde    |
-| `/progress [run]`                      | Progression de chaque joueur (locations cochées, objectif atteint).        | Tout le monde    |
+| Commande                                  | Description                                                                | Permission       |
+| ----------------------------------------- | -------------------------------------------------------------------------- | ---------------- |
+| `/connect <address> <slot> [password]`    | Configure le serveur (`hôte:port`) et enregistre la run en cours.          | Gérer le serveur |
+| `/set <run>`                              | Bascule sur le serveur d'une run enregistrée et en fait la run par défaut. | Gérer le serveur |
+| `/remove <run>`                           | Supprime une run enregistrée (refusé si elle est en ligne).                | Gérer le serveur |
+| `/status`                                 | Indique si le serveur est en ligne et quelle run il héberge.               | Tout le monde    |
+| `/ip`                                     | Affiche l'adresse (`hôte:port`) du serveur configuré, pour s'y connecter.  | Tout le monde    |
+| `/runs`                                   | Liste les runs enregistrées et leur seed.                                  | Tout le monde    |
+| `/items <player> [search] [run] [public]` | Items destinés au joueur : où ils se trouvent et s'ils ont été trouvés.    | Tout le monde    |
+| `/locations <player> [search] [run]`      | Locations du monde du joueur : cochées ou non, et ce qu'elles contiennent. | Tout le monde    |
+| `/progress [run]`                         | Progression de chaque joueur (locations cochées, objectif atteint).        | Tout le monde    |
 
 - Le slot passé à `/connect` sert uniquement à l'authentification ; les autres joueurs sont découverts automatiquement.
 - Sans option `run`, les commandes portent sur la run en ligne, ou à défaut sur la run par défaut (la dernière vue en ligne, ou celle choisie avec `/set`).
 - L'option `search` accepte une recherche approximative ; les options `player` et `run` proposent l'autocomplétion.
-- Les réponses de `/items` et `/locations`, qui révèlent le contenu des locations, ne sont visibles que par l'auteur de la commande.
+- Les réponses de `/items` et `/locations`, qui révèlent le contenu des locations, ne sont visibles que par l'auteur de la commande ; avec `public: True`, `/items` répond à tout le salon.
 
 > **Remarque :** pour lire les données d'un joueur, le bot se connecte en spectateur sur son slot ; le serveur Archipelago annonce alors son arrivée et son départ à tous les joueurs.
 
