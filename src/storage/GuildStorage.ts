@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Run } from "../runs/model.js";
 
@@ -51,6 +51,19 @@ export class GuildStorage {
 
   async saveRun(guildId: string, run: Run): Promise<void> {
     await writeJson(this.runPath(guildId, run.seedName), run);
+  }
+
+  /** Supprime le fichier d'une run. @returns `false` si elle n'existait pas. */
+  async deleteRun(guildId: string, seedName: string): Promise<boolean> {
+    try {
+      await unlink(this.runPath(guildId, seedName));
+      return true;
+    } catch (error) {
+      if (isNotFound(error)) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   async listRuns(guildId: string): Promise<Run[]> {

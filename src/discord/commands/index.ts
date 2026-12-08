@@ -3,6 +3,7 @@ import { connectCommand } from "./connect.js";
 import { itemsCommand } from "./items.js";
 import { locationsCommand } from "./locations.js";
 import { progressCommand } from "./progress.js";
+import { removeCommand } from "./remove.js";
 import { runsCommand } from "./runs.js";
 import { setCommand } from "./set.js";
 import { statusCommand } from "./status.js";
@@ -16,4 +17,5 @@ export const commands: readonly Command[] = [
   progressCommand,
   runsCommand,
   setCommand,
+  removeCommand,
 ];

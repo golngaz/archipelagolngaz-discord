@@ -126,7 +126,10 @@ export class RunService {
 
       const seed = options.seed ?? live.seed ?? settings.lastOnlineSeed;
       if (!seed) {
-        throw new UserFacingError("Aucune run enregistrée pour l'instant : le serveur n'a jamais été vu en ligne.");
+        throw new UserFacingError(
+          "Aucune run par défaut et le serveur n'héberge pas de run en ce moment : " +
+            "précise l'option `run` ou choisis une run avec `/set` (voir `/runs`).",
+        );
       }
       if (seed === live.seed && !live.run) {
         throw new UserFacingError(`Impossible d'enregistrer la run en ligne (${seed}) : ${live.extractionError}`);
@@ -180,6 +183,42 @@ export class RunService {
         knownServers,
       });
       return run;
+    });
+  }
+
+  /**
+   * Supprime une run enregistrée. Refusé si c'est la run en ligne : elle serait réenregistrée à la commande suivante.
+   * Si c'était la run par défaut, il n'y a plus de run par défaut jusqu'au prochain passage en ligne ou `/set`.
+   * Les identifiants du serveur de la run (`knownServers`) sont conservés.
+   * @returns la run supprimée et si elle était la run par défaut.
+   */
+  removeRun(guildId: string, seed: string): Promise<{ run: Run; wasDefault: boolean }> {
+    return this.lock.run(guildId, async () => {
+      const run = await this.storage.getRun(guildId, seed);
+      if (!run) {
+        throw new UserFacingError(`Run « ${seed} » inconnue. Utilise \`/runs\` pour voir les runs enregistrées.`);
+      }
+
+      const settings = await this.storage.getSettings(guildId);
+      // Seul le serveur configuré est interrogé (et donc réenregistré) : on compare sa seed, pas son adresse,
+      // qui peut être écrite autrement que celle de la run (`localhost` / `127.0.0.1`, casse…).
+      if (settings.server) {
+        const liveSeed = await fetchCurrentSeed(ServerAddress.parse(settings.server.address));
+        if (liveSeed === run.seedName) {
+          throw new UserFacingError(
+            `La run \`${run.seedName}\` est en ligne sur \`${settings.server.address}\` : elle serait réenregistrée aussitôt. ` +
+              "Supprime-la une fois que le serveur héberge une autre run ou est arrêté.",
+          );
+        }
+      }
+
+      await this.storage.deleteRun(guildId, run.seedName);
+      const wasDefault = settings.lastOnlineSeed === run.seedName;
+      if (wasDefault) {
+        await this.storage.saveSettings(guildId, { ...settings, lastOnlineSeed: undefined });
+      }
+      logger.info(`[${guildId}] Run ${run.seedName} supprimée.`);
+      return { run, wasDefault };
     });
   }
 
