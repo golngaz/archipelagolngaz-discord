@@ -51,19 +51,19 @@ Les runs et la configuration sont stockées en JSON dans le dossier `data/` du p
 ### 3. Lancer
 
 ```bash
-make up      # construit l'image et lance le bot
-make logs    # affiche les logs
-make down    # arrête le bot
+bin/console.sh up      # prépare data/ et les logs, construit l'image et lance le bot
+bin/console.sh logs    # affiche les logs
+bin/console.sh down    # arrête le bot
 ```
 
-Sans `make` : `docker compose up -d --build bot`.
+Avant chaque lancement, le script rend `data/` et le dossier des logs (`/var/log/archipelagolngaz-discord/bot.log`) modifiables par le conteneur, même sur un NAS. Le conteneur tourne avec l'utilisateur qui lance le script ; `HOST_UID`, `HOST_GID` et `LOG_DIR`, dans l'environnement ou dans `.env`, permettent de changer l'utilisateur et le dossier des logs.
 
 ## Développement
 
 ```bash
-make dev        # lance le bot avec rechargement à chaud
-make typecheck  # vérifie les types
-make help       # liste toutes les commandes
+bin/console.sh dev        # lance le bot avec rechargement à chaud
+bin/console.sh typecheck  # vérifie les types
+bin/console.sh help       # liste toutes les commandes
 ```
 
 ## Avertissement

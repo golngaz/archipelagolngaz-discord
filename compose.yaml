@@ -1,7 +1,7 @@
-# Les conteneurs tournent avec l'uid/gid de l'hôte (fournis par le Makefile) pour que les fichiers
-# de ./data appartiennent à l'utilisateur ; sans `make`, ils tournent en 1000:1000.
+# Les conteneurs tournent avec l'uid/gid de l'hôte (fournis par bin/console.sh) pour que les fichiers
+# de ./data appartiennent à l'utilisateur ; sans le script, ils tournent en 1000:1000.
 services:
-  # Bot en production : `make up`
+  # Bot en production : `bin/console.sh up`
   bot:
     build:
       context: .
@@ -12,10 +12,10 @@ services:
     volumes:
       # Runs enregistrées et configuration de chaque serveur Discord.
       - ./data:/app/data
-      # Fichier de log bot.log, lisible depuis l'hôte (créé par `make`, voir LOG_DIR dans le Makefile).
+      # Fichier de log bot.log, lisible depuis l'hôte (préparé par bin/console.sh, voir LOG_DIR).
       - ${LOG_DIR:-/var/log/archipelagolngaz-discord}:/var/log/archipelagolngaz-discord
 
-  # Bot en développement, rechargé à chaque modification : `make dev`
+  # Bot en développement, rechargé à chaque modification : `bin/console.sh dev`
   dev:
     profiles: ["dev"]
     build:
