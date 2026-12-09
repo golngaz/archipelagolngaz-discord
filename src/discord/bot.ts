@@ -25,6 +25,10 @@ export function createBot(config: Config, context: CommandContext): Client {
     await registerCommands(readyClient, config.discordGuildId);
   });
 
+  // Sans écouteur, un événement « error » non écouté ferait planter le processus.
+  client.on(Events.Error, (error) => logger.error("Erreur du client Discord.", error));
+  client.on(Events.Warn, (message) => logger.warn(`Avertissement du client Discord : ${message}`));
+
   client.on(Events.InteractionCreate, (interaction) => void routeInteraction(interaction, context));
 
   return client;

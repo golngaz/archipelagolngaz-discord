@@ -12,6 +12,8 @@ services:
     volumes:
       # Runs enregistrées et configuration de chaque serveur Discord.
       - ./data:/app/data
+      # Fichier de log bot.log, lisible depuis l'hôte (créé par `make`, voir LOG_DIR dans le Makefile).
+      - ${LOG_DIR:-/var/log/archipelagolngaz-discord}:/var/log/archipelagolngaz-discord
 
   # Bot en développement, rechargé à chaque modification : `make dev`
   dev:
@@ -25,5 +27,6 @@ services:
       - ./:/app
       # Garde les node_modules de l'image plutôt que ceux de l'hôte.
       - /app/node_modules
-      # Mêmes données que le bot de production.
+      # Mêmes données et même fichier de log que le bot de production.
       - ./data:/app/data
+      - ${LOG_DIR:-/var/log/archipelagolngaz-discord}:/var/log/archipelagolngaz-discord

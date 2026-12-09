@@ -7,6 +7,16 @@ import { GuildStorage } from "./storage/GuildStorage.js";
 /** Dossier des données, relatif au dossier de travail ; monté depuis `./data` par Docker Compose. */
 const DATA_DIR = "data";
 
+// Erreurs fatales : sans ces gestionnaires, Node s'arrêterait sans rien écrire dans le fichier de log.
+process.on("uncaughtException", (error) => {
+  logger.error("Erreur fatale non interceptée, arrêt du bot.", error);
+  process.exit(1);
+});
+process.on("unhandledRejection", (reason) => {
+  logger.error("Promesse rejetée sans gestion d'erreur, arrêt du bot.", reason);
+  process.exit(1);
+});
+
 async function main(): Promise<void> {
   const config = loadConfig();
   const runs = new RunService(new GuildStorage(DATA_DIR));

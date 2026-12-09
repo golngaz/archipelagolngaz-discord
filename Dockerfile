@@ -29,8 +29,9 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
-# Dossier des données si l'image tourne sans montage ; avec compose, ./data est monté par-dessus
+# Dossiers des données et des logs si l'image tourne sans montage ; avec compose, ils sont montés par-dessus
 # et le conteneur tourne avec l'uid de l'hôte (voir `user:` dans compose.yaml).
-RUN mkdir -p /app/data && chown node:node /app/data
+RUN mkdir -p /app/data /var/log/archipelagolngaz-discord \
+  && chown node:node /app/data /var/log/archipelagolngaz-discord
 USER node
 CMD ["node", "--enable-source-maps", "dist/index.js"]
