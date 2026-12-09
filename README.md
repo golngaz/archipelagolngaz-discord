@@ -56,17 +56,7 @@ make logs    # affiche les logs
 make down    # arrête le bot
 ```
 
-Sans `make` : `docker compose up -d --build bot` (créer d'abord le dossier des logs, voir ci-dessous).
-
-### Logs
-
-En plus de la sortie du conteneur (`make logs`), tous les logs, dont les erreurs avec leur pile d'appels et les erreurs fatales, sont écrits dans `/var/log/archipelagolngaz-discord/bot.log` sur l'hôte :
-
-```bash
-tail -f /var/log/archipelagolngaz-discord/bot.log
-```
-
-`make up`, `make restart` et `make dev` créent ce dossier pour l'utilisateur courant (avec `sudo` la première fois). Pour utiliser un autre dossier : `make up LOG_DIR=/chemin/vers/logs`. Le fichier n'est pas tourné automatiquement.
+Sans `make` : `docker compose up -d --build bot`.
 
 ## Développement
 
