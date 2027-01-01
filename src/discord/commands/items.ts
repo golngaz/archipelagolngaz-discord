@@ -1,32 +1,30 @@
-import { EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
-import { itemsOf, findPlayer, type ItemEntry } from "../../runs/queries.js";
+import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
+import { findPlayer, itemsOf, type ItemSummary } from "../../runs/queries.js";
 import { fuzzySearch } from "../../search/fuzzySearch.js";
-import { classificationLabel, joinWithinLimit, md, runFooter } from "../format.js";
+import { joinWithinLimit, md, runFooter } from "../format.js";
 import type { Command } from "./Command.js";
-import { autocompleteRunOptions, OPTION, playerOption, runOption, searchOption } from "./sharedOptions.js";
-
-/** Option qui rend la réponse visible par tout le salon. */
-const PUBLIC_OPTION = "public";
+import {
+  autocompleteRunOptions,
+  deferReplyWithVisibility,
+  OPTION,
+  playerOption,
+  publicOption,
+  runOption,
+  searchOption,
+} from "./sharedOptions.js";
 
 export const itemsCommand: Command = {
   data: new SlashCommandBuilder()
     .setName("items")
-    .setDescription("Cherche les items d'un joueur : où ils se trouvent et s'ils ont été trouvés.")
+    .setDescription("Cherche le nom exact des items d'un joueur, et s'ils ont été trouvés (sans dire où).")
     .setContexts(InteractionContextType.Guild)
     .addStringOption(playerOption)
     .addStringOption(searchOption)
     .addStringOption(runOption)
-    .addBooleanOption((option) =>
-      option
-        .setName(PUBLIC_OPTION)
-        .setDescription("Afficher la réponse à tout le monde (par défaut : visible par toi seul, car elle spoile)")
-        .setRequired(false),
-    ),
+    .addBooleanOption(publicOption),
 
   async execute(interaction, { runs }) {
-    // Éphémère par défaut : la réponse révèle l'emplacement des items (spoiler), sauf si l'auteur choisit de la partager.
-    const isPublic = interaction.options.getBoolean(PUBLIC_OPTION) ?? false;
-    await interaction.deferReply(isPublic ? {} : { flags: MessageFlags.Ephemeral });
+    await deferReplyWithVisibility(interaction);
 
     const playerName = interaction.options.getString(OPTION.player, true);
     const search = interaction.options.getString(OPTION.search) ?? "";
@@ -36,13 +34,13 @@ export const itemsCommand: Command = {
     });
 
     const player = findPlayer(resolved.run, playerName);
-    const matches = fuzzySearch(itemsOf(resolved.run, player), search, (entry) => entry.item.name);
-    const found = matches.filter((entry) => entry.found).length;
+    const matches = fuzzySearch(itemsOf(resolved.run, player), search, (item) => item.name);
+    const complete = matches.filter((item) => item.found === item.count).length;
 
     const embed = new EmbedBuilder()
       .setTitle(`🎁 Items de ${player.name}${search ? ` · « ${search} »` : ""}`)
-      .setDescription(matches.length ? joinWithinLimit(matches.map(formatEntry)) : "Aucun item ne correspond.")
-      .setFooter({ text: `${matches.length} résultat(s), ${found} trouvé(s) · ${runFooter(resolved)}` });
+      .setDescription(matches.length ? joinWithinLimit(matches.map(formatItem)) : "Aucun item ne correspond.")
+      .setFooter({ text: `${matches.length} item(s), ${complete} trouvé(s) · ${runFooter(resolved)}` });
 
     await interaction.editReply({ embeds: [embed] });
   },
@@ -50,11 +48,8 @@ export const itemsCommand: Command = {
   autocomplete: autocompleteRunOptions,
 };
 
-function formatEntry({ item, location, finder, found }: ItemEntry): string {
-  const header = `${found ? "✅" : "❌"} **${md(item.name)}** \`#${item.id}\` · ${classificationLabel(item.classification)}`;
-  const where =
-    location && finder
-      ? `${md(location.name)} \`#${location.id}\` — monde de ${md(finder.name)} (${md(finder.game)})`
-      : "inventaire de départ";
-  return `${header}\n  ↳ ${where}`;
+function formatItem({ name, count, found }: ItemSummary): string {
+  const status = found === count ? "✅" : "❌";
+  const copies = count > 1 ? ` ×${count} (${found} trouvé(s))` : "";
+  return `${status} **${md(name)}**${copies}`;
 }

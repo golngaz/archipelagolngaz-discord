@@ -1,18 +1,20 @@
 import { UserFacingError } from "../errors.js";
 import { fuzzySearch } from "../search/fuzzySearch.js";
-import type { ItemRef, Location, Player, Run } from "./model.js";
+import type { Player, Run } from "./model.js";
 
 /** Nombre de joueurs cités au plus dans le message « joueur introuvable » (limite de 2000 caractères de Discord). */
 const MAX_LISTED_PLAYERS = 20;
 
-/** Un item destiné à un joueur et l'endroit où il se trouve. */
-export interface ItemEntry {
-  readonly item: ItemRef;
-  /** Absent pour un item de l'inventaire de départ. */
-  readonly location: Location | undefined;
-  /** Le joueur dans le monde duquel se trouve l'item. */
-  readonly finder: Player | undefined;
-  readonly found: boolean;
+/**
+ * Un item destiné à un joueur, regroupé par nom (un même item peut exister en plusieurs exemplaires).
+ * Volontairement sans emplacement : le bot ne révèle jamais où se trouve un item.
+ */
+export interface ItemSummary {
+  readonly name: string;
+  /** Nombre d'exemplaires destinés au joueur. */
+  readonly count: number;
+  /** Nombre d'exemplaires déjà trouvés (location cochée, ou inventaire de départ). */
+  readonly found: number;
 }
 
 export interface PlayerProgress {
@@ -37,21 +39,32 @@ export function findPlayer(run: Run, name: string): Player {
   return player;
 }
 
-/** Tous les items destinés au joueur (y compris via ses item links), où qu'ils soient dans le multiworld. */
-export function itemsOf(run: Run, player: Player): ItemEntry[] {
+/** Tous les items destinés au joueur (y compris via ses item links), regroupés par nom, dans l'ordre alphabétique. */
+export function itemsOf(run: Run, player: Player): ItemSummary[] {
   const receiverSlots = new Set([
     player.slot,
     ...run.groups.filter((group) => group.memberSlots.includes(player.slot)).map((group) => group.slot),
   ]);
 
-  const placed = run.players.flatMap((finder) =>
-    finder.locations
-      .filter((location) => receiverSlots.has(location.item.receiverSlot))
-      .map((location) => ({ item: location.item, location, finder, found: location.checked })),
-  );
-  const starting = player.startingItems.map((item) => ({ item, location: undefined, finder: undefined, found: true }));
+  const copies = [
+    ...player.startingItems.map((item) => ({ name: item.name, found: true })),
+    ...run.players.flatMap((finder) =>
+      finder.locations
+        .filter((location) => receiverSlots.has(location.item.receiverSlot))
+        .map((location) => ({ name: location.item.name, found: location.checked })),
+    ),
+  ];
 
-  return [...starting, ...placed];
+  const byName = new Map<string, { count: number; found: number }>();
+  for (const copy of copies) {
+    const summary = byName.get(copy.name) ?? { count: 0, found: 0 };
+    summary.count += 1;
+    summary.found += copy.found ? 1 : 0;
+    byName.set(copy.name, summary);
+  }
+  return [...byName.entries()]
+    .map(([name, { count, found }]) => ({ name, count, found }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function progressOf(player: Player): PlayerProgress {

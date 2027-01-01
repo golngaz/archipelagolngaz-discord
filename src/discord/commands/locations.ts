@@ -1,23 +1,31 @@
-import { EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
-import type { Location, Run } from "../../runs/model.js";
+import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
+import type { Location } from "../../runs/model.js";
 import { findPlayer, progressOf } from "../../runs/queries.js";
 import { fuzzySearch } from "../../search/fuzzySearch.js";
-import { classificationLabel, joinWithinLimit, md, runFooter } from "../format.js";
+import { joinWithinLimit, md, runFooter } from "../format.js";
 import type { Command } from "./Command.js";
-import { autocompleteRunOptions, OPTION, playerOption, runOption, searchOption } from "./sharedOptions.js";
+import {
+  autocompleteRunOptions,
+  deferReplyWithVisibility,
+  OPTION,
+  playerOption,
+  publicOption,
+  runOption,
+  searchOption,
+} from "./sharedOptions.js";
 
 export const locationsCommand: Command = {
   data: new SlashCommandBuilder()
     .setName("locations")
-    .setDescription("Cherche les locations du monde d'un joueur : cochées ou non, et leur contenu.")
+    .setDescription("Cherche le nom exact des locations du monde d'un joueur, et si elles sont cochées.")
     .setContexts(InteractionContextType.Guild)
     .addStringOption(playerOption)
     .addStringOption(searchOption)
-    .addStringOption(runOption),
+    .addStringOption(runOption)
+    .addBooleanOption(publicOption),
 
   async execute(interaction, { runs }) {
-    // Éphémère : la réponse révèle le contenu des locations (spoiler).
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await deferReplyWithVisibility(interaction);
 
     const playerName = interaction.options.getString(OPTION.player, true);
     const search = interaction.options.getString(OPTION.search) ?? "";
@@ -32,11 +40,7 @@ export const locationsCommand: Command = {
 
     const embed = new EmbedBuilder()
       .setTitle(`📍 Locations de ${player.name}${search ? ` · « ${search} »` : ""}`)
-      .setDescription(
-        matches.length
-          ? joinWithinLimit(matches.map((location) => formatLocation(resolved.run, location)))
-          : "Aucune location ne correspond.",
-      )
+      .setDescription(matches.length ? joinWithinLimit(matches.map(formatLocation)) : "Aucune location ne correspond.")
       .setFooter({ text: `${matches.length} résultat(s) · ${checked}/${total} cochées · ${runFooter(resolved)}` });
 
     await interaction.editReply({ embeds: [embed] });
@@ -45,13 +49,7 @@ export const locationsCommand: Command = {
   autocomplete: autocompleteRunOptions,
 };
 
-function formatLocation(run: Run, location: Location): string {
-  const { item } = location;
-  const receiver =
-    run.players.find((player) => player.slot === item.receiverSlot) ??
-    run.groups.find((group) => group.slot === item.receiverSlot);
-
-  const header = `${location.checked ? "✅" : "❌"} **${md(location.name)}** \`#${location.id}\``;
-  const content = `${md(item.name)} \`#${item.id}\` (${classificationLabel(item.classification)}) pour ${md(receiver?.name ?? "?")}`;
-  return `${header}\n  ↳ ${content}`;
+/** Nom et état seulement : le contenu d'une location n'est jamais révélé. */
+function formatLocation(location: Location): string {
+  return `${location.checked ? "✅" : "❌"} **${md(location.name)}**`;
 }

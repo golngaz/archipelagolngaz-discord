@@ -1,7 +1,10 @@
-import type {
-  ApplicationCommandOptionChoiceData,
-  AutocompleteInteraction,
-  SlashCommandStringOption,
+import {
+  MessageFlags,
+  type ApplicationCommandOptionChoiceData,
+  type AutocompleteInteraction,
+  type ChatInputCommandInteraction,
+  type SlashCommandBooleanOption,
+  type SlashCommandStringOption,
 } from "discord.js";
 import { fuzzySearch } from "../../search/fuzzySearch.js";
 import type { CommandContext } from "./Command.js";
@@ -11,6 +14,7 @@ export const OPTION = {
   player: "player",
   search: "search",
   run: "run",
+  public: "public",
 } as const;
 
 /** Discord limite l'autocomplétion à 25 propositions, de 100 caractères au plus. */
@@ -41,6 +45,19 @@ export function runOption(option: SlashCommandStringOption): SlashCommandStringO
     .setDescription("Seed d'une run précise (par défaut : la run en ligne, sinon la run par défaut)")
     .setRequired(false)
     .setAutocomplete(true);
+}
+
+export function publicOption(option: SlashCommandBooleanOption): SlashCommandBooleanOption {
+  return option
+    .setName(OPTION.public)
+    .setDescription("Afficher la réponse à tout le salon (par défaut : visible par toi seul)")
+    .setRequired(false);
+}
+
+/** Diffère la réponse : visible par l'auteur seul, sauf si l'option `public` est activée. */
+export async function deferReplyWithVisibility(interaction: ChatInputCommandInteraction<"cached">): Promise<void> {
+  const isPublic = interaction.options.getBoolean(OPTION.public) ?? false;
+  await interaction.deferReply(isPublic ? {} : { flags: MessageFlags.Ephemeral });
 }
 
 /** Autocomplétion des options `player` et `run`, à partir des données sauvegardées (sans interroger le serveur). */

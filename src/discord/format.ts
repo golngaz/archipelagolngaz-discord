@@ -1,20 +1,8 @@
 import { escapeMarkdown, time, TimestampStyles } from "discord.js";
-import type { ItemClassification } from "../runs/model.js";
 import type { ResolvedRun } from "../runs/RunService.js";
 
 /** Limite de caractères de la description d'un embed Discord. */
 const EMBED_DESCRIPTION_LIMIT = 4096;
-
-const CLASSIFICATION_LABELS: Record<ItemClassification, string> = {
-  progression: "progression",
-  useful: "utile",
-  trap: "piège",
-  filler: "filler",
-};
-
-export function classificationLabel(classification: ItemClassification): string {
-  return CLASSIFICATION_LABELS[classification];
-}
 
 /** Échappe le Markdown : les noms Archipelago contiennent souvent `_` ou `*`. */
 export function md(text: string): string {
