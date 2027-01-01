@@ -1,5 +1,5 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
-import { findPlayer, itemsOf, type ItemSummary } from "../../runs/queries.js";
+import { findPlayer, itemsOf, unfinishedFirst, type ItemSummary } from "../../runs/queries.js";
 import { fuzzySearch } from "../../search/fuzzySearch.js";
 import { joinWithinLimit, md, runFooter } from "../format.js";
 import type { Command } from "./Command.js";
@@ -34,13 +34,14 @@ export const itemsCommand: Command = {
     });
 
     const player = findPlayer(resolved.run, playerName);
-    const matches = fuzzySearch(itemsOf(resolved.run, player), search, (item) => item.name);
-    const complete = matches.filter((item) => item.found === item.count).length;
+    // Sans recherche : ce qui reste à trouver d'abord ; avec une recherche, la pertinence prime.
+    const items = unfinishedFirst(itemsOf(resolved.run, player), isComplete);
+    const matches = fuzzySearch(items, search, (item) => item.name);
 
     const embed = new EmbedBuilder()
       .setTitle(`🎁 Items de ${player.name}${search ? ` · « ${search} »` : ""}`)
       .setDescription(matches.length ? joinWithinLimit(matches.map(formatItem)) : "Aucun item ne correspond.")
-      .setFooter({ text: `${matches.length} item(s), ${complete} trouvé(s) · ${runFooter(resolved)}` });
+      .setFooter({ text: `${summarize(matches)} · ${runFooter(resolved)}` });
 
     await interaction.editReply({ embeds: [embed] });
   },
@@ -48,8 +49,30 @@ export const itemsCommand: Command = {
   autocomplete: autocompleteRunOptions,
 };
 
-function formatItem({ name, count, found }: ItemSummary): string {
-  const status = found === count ? "✅" : "❌";
-  const copies = count > 1 ? ` ×${count} (${found} trouvé(s))` : "";
-  return `${status} **${md(name)}**${copies}`;
+function isComplete({ count, found }: ItemSummary): boolean {
+  return found === count;
+}
+
+/** ❌ aucun exemplaire trouvé, 🟡 une partie, ✅ tous ; le compte n'est affiché que s'il y a plusieurs exemplaires. */
+function statusOf({ count, found }: ItemSummary): "❌" | "🟡" | "✅" {
+  if (found === 0) return "❌";
+  return found === count ? "✅" : "🟡";
+}
+
+function formatItem(item: ItemSummary): string {
+  const copies = item.count > 1 ? ` ${item.found}/${item.count}` : "";
+  return `${statusOf(item)} **${md(item.name)}**${copies}`;
+}
+
+/** Totaux du pied d'embed : items par état, puis exemplaires trouvés. */
+function summarize(items: readonly ItemSummary[]): string {
+  const complete = items.filter((item) => statusOf(item) === "✅").length;
+  const partial = items.filter((item) => statusOf(item) === "🟡").length;
+  const missing = items.length - complete - partial;
+  const foundCopies = items.reduce((sum, item) => sum + item.found, 0);
+  const totalCopies = items.reduce((sum, item) => sum + item.count, 0);
+  return (
+    `${items.length} item(s) : ${complete} trouvé(s), ${partial} partiel(s), ${missing} manquant(s)` +
+    ` · ${foundCopies}/${totalCopies} exemplaires`
+  );
 }

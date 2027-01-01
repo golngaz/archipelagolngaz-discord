@@ -67,6 +67,14 @@ export function itemsOf(run: Run, player: Player): ItemSummary[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * Place d'abord ce qui n'est pas terminé, puis le reste, en gardant l'ordre d'origine dans chaque groupe.
+ * À appliquer avant `fuzzySearch` : son tri est stable, donc à pertinence égale cet ordre est conservé.
+ */
+export function unfinishedFirst<T>(entries: readonly T[], isDone: (entry: T) => boolean): T[] {
+  return [...entries.filter((entry) => !isDone(entry)), ...entries.filter(isDone)];
+}
+
 export function progressOf(player: Player): PlayerProgress {
   const total = player.locations.length;
   const checked = player.locations.filter((location) => location.checked).length;

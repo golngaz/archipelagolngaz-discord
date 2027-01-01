@@ -1,6 +1,6 @@
 import { EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
 import type { Location } from "../../runs/model.js";
-import { findPlayer, progressOf } from "../../runs/queries.js";
+import { findPlayer, progressOf, unfinishedFirst } from "../../runs/queries.js";
 import { fuzzySearch } from "../../search/fuzzySearch.js";
 import { joinWithinLimit, md, runFooter } from "../format.js";
 import type { Command } from "./Command.js";
@@ -35,7 +35,9 @@ export const locationsCommand: Command = {
     });
 
     const player = findPlayer(resolved.run, playerName);
-    const matches = fuzzySearch(player.locations, search, (location) => location.name);
+    // Sans recherche : les locations à cocher d'abord ; avec une recherche, la pertinence prime.
+    const locations = unfinishedFirst(player.locations, (location) => location.checked);
+    const matches = fuzzySearch(locations, search, (location) => location.name);
     const { checked, total } = progressOf(player);
 
     const embed = new EmbedBuilder()

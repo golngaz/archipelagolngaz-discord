@@ -21,6 +21,7 @@ Bot Discord qui enregistre les runs d'un serveur [Archipelago](https://archipela
 - Le slot passé à `/connect` sert uniquement à l'authentification ; les autres joueurs sont découverts automatiquement.
 - Sans option `run`, les commandes portent sur la run en ligne, ou à défaut sur la run par défaut (la dernière vue en ligne, ou celle choisie avec `/set`).
 - L'option `search` accepte une recherche approximative ; les options `player` et `run` proposent l'autocomplétion.
+- Sans recherche, `/items` et `/locations` affichent d'abord ce qui reste à trouver ou à cocher ; `/items` indique ❌ aucun exemplaire trouvé, 🟡 une partie (ex. `3/4`), ✅ tous.
 - Le bot ne révèle jamais de spoiler : ni où se trouve un item, ni ce que contient une location.
 - Les réponses de `/items` et `/locations` ne sont visibles que par l'auteur de la commande, sauf avec `public: True`.
 
